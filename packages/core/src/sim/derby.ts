@@ -1,14 +1,16 @@
 /**
  * Derby-Einsatz (nur Version 2026, sim/regeln.ts).
  *
- * Treffen zwei Managervereine aufeinander, geht es um Geld. Jeder Manager stellt vorher seinen
- * Einsatz ein (50.000, 100.000, 250.000 oder 500.000 DM), ohne den des anderen zu kennen;
+ * Treffen zwei Managervereine in einem Liga- oder Nachholspiel aufeinander (nicht im Pokal,
+ * Europapokal oder in der Relegation), geht es um Geld. Jeder Manager stellt vorher seinen
+ * Einsatz ein (50.000, 100.000, 250.000 oder 500.000 DM); die Einsätze sind offen (#105, B3),
  * gespielt wird um den **kleineren** der beiden Beträge. Der Sieger bekommt ihn vom Verlierer,
  * bei einem Unentschieden passiert nichts. Wer hoch pokert, gewinnt also nur, wenn der andere
  * mitgeht - aussteigen kann niemand: 50.000 DM sind der Mindesteinsatz (Entscheidung vom
  * 16.9.2026, davor ging auch "kein Einsatz" und dann blieb das Derby wirkungslos).
  *
- * Der eingestellte Einsatz steht je Manager in Byte 34118 + Manager (Stufe 0..3).
+ * Der eingestellte Einsatz steht je Manager in Byte 34118 + Manager (Stufe 0..3), in der
+ * Ablauftabelle der Meldungen wie das Regelbyte (sim/regeln.ts).
  */
 import type { GameState } from "../records.ts";
 import { is2026 } from "./regeln.ts";

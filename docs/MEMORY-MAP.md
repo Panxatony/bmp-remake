@@ -54,8 +54,8 @@ Spielstand (siehe `bmp/SPIELSTAND-FORMAT.md`).
 | 33918 | 144 | 4cb3:066c | 4 | Werbetabelle je Manager: Trikot, 6 Banden, TV, Werbeausgaben |
 | 34062 | 1 | 4cb3:4a28 | | Spielstufe, umgekehrt: 5 - Level (Anzeige 0x265F8, Auswahl 0x34468). Geht in Stärke, Zuschauer, Werbung, Training und Ereignisse |
 | 34063 | 2 | 4238:513c | | |
-| 34065 | 30 | 4238:1d34 | | |
-| 34095 | 120 | 4238:5664 | | |
+| 34065 | 30 | 4238:1d34 | | Ablaufzähler der Meldungen, ein Byte je Eintrag i der Tabelle 5664 (0 = frei; savefile.ts `withMessages`) |
+| 34095 | 120 | 4238:5664 | 4 | Ablauftabelle der Meldungen, 30 Zeiger (Eintrag i ab 34095 + 4i). Version 2026 legt ihre Bytes in 34099..34133 ab (Einträge 1..9, in 70 Originalständen nie belegt): Regelwerk 34099, Abwerbezähler 34100..34115, Rechnerführung 34116 (beide Regelwerke), Kaufsperre 34117, Derby-Einsatz 34118..34121, Jugendzähler 34122..34129, vorgetragener Punktabzug 34130..34133 (docs/SPIELMECHANIK.md "Regelwerk") |
 | 34215 | 7 | 4238:5780 | | |
 | 34222 | 2 | 4cb3:063a | | |
 | 34224 | 2 | 4cb3:07e2 | | |
@@ -140,6 +140,9 @@ Plätze 100..111 sind der Transfermarkt (Manager 4). Dort: Byte 3 Ablehnungsbits
 (1 << Manager) + 0x80, Byte 9 Bit 6/7 Angebot eines KI-Vereins (Kader/Markt), Byte 12
 Leihe (Verein | 0x80), Byte 22 anbietender Verein, i32 bei 40 Marktpreis, i32 bei 48
 Meldungszeiger (Laufzeit). Siehe docs/SPIELMECHANIK.md, "Transfermarkt".
+
+Bytes 44 und 45 nutzt nur die Version 2026 für Doping (Zustand und Einsätze, Aufschlag); das
+Original greift auf 44..47 nicht zu (sim/doping.ts, #88).
 
 Zugriffe bei "Spieler einsetzen", "Auto-Aufstellung", "nach Vorlage von",
 "Reservespieler", "Keine Auswechslung mehr möglich". Felder bei 9, 10, 11, 15,

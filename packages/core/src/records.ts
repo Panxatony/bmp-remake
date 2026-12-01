@@ -405,7 +405,11 @@ export class Standing extends Record {
   get allTimePoints(): number {
     return this.i32(50);
   }
-  /** Zusammenfassung wie in der Tabelle GESAMT (Zwei-Punkte-Regel). */
+  /**
+   * Zusammenfassung wie in der Tabelle GESAMT (Zwei-Punkte-Regel des Originals: Minuspunkte
+   * 2 · Spiele - Punkte). Für die Version 2026 nicht richtig (drei Punkte je Sieg); wird nur
+   * noch in Tests benutzt (AUDIT-2026 S8).
+   */
   get total(): { games: number; wins: number; draws: number; losses: number; points: number; pointsAgainst: number; goalsFor: number; goalsAgainst: number } {
     const games = this.homeGames + this.awayGames;
     const wins = this.homeWins + this.awayWins;

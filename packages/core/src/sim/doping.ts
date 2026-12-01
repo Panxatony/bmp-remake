@@ -12,11 +12,12 @@
  * eigenen Bytes des Kaderplatzes:
  *
  *     Byte 44: Bit 0..1 Zustand (0 nichts, 1 Kur, 2 Dopingsperre), Bit 2..5 Einsätze unter Doping
- *     Byte 45: Bit 0..3 gewährter Aufschlag auf Kondition/Technik/Form,
+ *     Byte 45: Bit 0..3 gewährter Aufschlag auf Kondition/Technik,
  *              Bit 4..7 gewährter Aufschlag auf die Frische, in Zweierschritten
  *
- * Beide Bytes sind in allen vorliegenden Spielständen des Originals über alle 1927 belegten
- * Kaderplätze 0, und kein Befehl des Originals greift auf Kaderoffset 44..47 zu. Ein Stand des
+ * Beide Bytes sind in allen vorliegenden Spielständen des Originals in den Kadern aktiver Manager
+ * und im Markt 0 (in Plätzen nicht aktiver Manager stehen Altdaten, AUDIT-2026 Q2), und kein
+ * Befehl des Originals greift auf Kaderoffset 44..47 zu. Ein Stand des
  * Originals liest sich damit als "niemand gedopt", und die Angaben wandern beim Transfer mit
  * dem Spieler mit - eine Sperre nimmt er also zum neuen Verein mit; eine laufende Kur endet beim
  * Wechsel (`kurBeimWechselBeenden`, #110).
@@ -38,7 +39,7 @@ import { texte } from "../data/texte.ts";
 
 const div = (a: number, b: number): number => Math.trunc(a / b);
 
-/** Höchster Aufschlag auf Kondition, Technik und Form; die Obergrenze der Skala ist 99. */
+/** Höchster Aufschlag auf Kondition und Technik; die Obergrenze der Skala ist 99. */
 export const DOPING_BONUS = 12;
 /** Höchster Aufschlag auf die Frische (Obergrenze 150), in Zweierschritten gewährt. */
 export const DOPING_FRESH = 20;
@@ -101,7 +102,7 @@ function setState(l: Lineup, state: number, apps: number): void {
   l.setU8(DOPING_ZUSTAND, (state & 3) | ((Math.min(DOPING_APPS_MAX, apps) & 0xf) << 2));
 }
 
-/** Gewährter Aufschlag auf Kondition, Technik und Form. */
+/** Gewährter Aufschlag auf Kondition und Technik. */
 export function dopeBonus(l: Lineup): number {
   return l.u8(DOPING_AUFSCHLAG) & 0xf;
 }
@@ -232,8 +233,9 @@ export interface DopingEvent {
 
 /**
  * Prüfung nach einem Spieltag: für jeden gedopten Spieler, der eingesetzt war, steigt der Zähler
- * und es wird gewürfelt. Wer auffliegt, ist 13 bis 39 Wochen gesperrt, die Werte fallen zurück,
- * die Form bekommt einen Malus, und der Verein zahlt 200.000 bis 500.000 DM mal Ligafaktor.
+ * und es wird gewürfelt. Wer auffliegt, ist DOPING_BAN (12 bis 24) Wochen gesperrt, die Werte
+ * fallen zurück, die Form bekommt einen Malus, und der Verein zahlt `dopingFine` (50.000 DM plus
+ * 5 % des Guthabens).
  *
  * `gespielt` sagt je Kaderplatz, ob der Spieler an diesem Spieltag zum Einsatz kam.
  */

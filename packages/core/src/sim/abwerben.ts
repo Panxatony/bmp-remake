@@ -12,12 +12,12 @@
  *   wahrscheinlicher. Mehr als 15 % nimmt niemand entgegen.
  * - Sagt der Spieler zu, ist der Wechsel bindend: der Werbende zahlt, der Besitzer bekommt das
  *   Geld, zurücktreten kann keiner von beiden. Sagt der Spieler ab, passiert nichts.
- * - Demselben Manager lassen sich in einer Saison höchstens zwei Spieler abwerben; der Zähler
- *   steht im Spielstand und wird zum Saisonwechsel geleert.
+ * - Demselben Manager lässt sich in einer Saison nur ein Spieler abwerben (POACH_MAX_PER_OWNER);
+ *   der Zähler steht im Spielstand und wird zum Saisonwechsel geleert.
  * - Gewildert wird nur **nach oben**: beim Besitzer muss es besser laufen als beim Werbenden -
  *   höhere Liga, oder in derselben Liga ein besserer Tabellenplatz. Der Tabellenletzte darf
  *   damit bei allen, der Erste bei niemandem (Entscheidung vom 16.9.2026, GitLab #1). Sonst
- *   nimmt der wohlhabende Spitzenreiter dem Schlusslicht auch noch die zwei besten Spieler weg.
+ *   nimmt der wohlhabende Spitzenreiter dem Schlusslicht auch noch die besten Spieler weg.
  * - In der Version 2026 erfährt der Besitzer vom Versuch und darf sich wehren: eine
  *   Gehaltserhöhung von bis zu 50 % senkt die Zustimmung um ebenso viele Punkte (`raiseSalary`).
  *   Die Erhöhung gilt auch dann weiter, wenn der Spieler trotzdem geht - sie kostet also.
@@ -55,8 +55,8 @@ export const POACH_MAX_PER_OWNER = 1;
 export const POACH_COUNTER_MAX = 50;
 /**
  * Zähler der geglückten Abwerbungen, 16 Bytes ab 34100: Werber · 4 + Besitzer. Die Stelle liegt
- * im selben ungenutzten Bereich wie das Regelbyte (siehe sim/regeln.ts) und wird zum
- * Saisonwechsel geleert (sim/season.ts).
+ * wie das Regelbyte in der Ablauftabelle der Meldungen (Einträge 1..5, siehe sim/regeln.ts) und
+ * wird zum Saisonwechsel geleert, nur in der Version 2026 (sim/season.ts, AUDIT-2026 H1).
  */
 export const POACH_COUNT_OFFSET = 34100;
 

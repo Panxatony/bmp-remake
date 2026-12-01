@@ -6,9 +6,12 @@
  * Wappen des Originals, spielt aber nach den heutigen Regeln. Gewählt wird beim neuen Spiel,
  * danach gilt die Wahl für den ganzen Spielstand.
  *
- * Gespeichert steht sie in Byte 34099. Die Stelle gehört zu keiner der bekannten Tabellen und
- * ist in allen 40 vorliegenden Spielständen des Originals 0 - ein Stand des Originals wird
- * deshalb immer als Original gelesen.
+ * Gespeichert steht sie in Byte 34099. Die Stelle ist nicht frei: sie liegt in der Ablauftabelle
+ * der Meldungen 4238:5664 (Zeiger ab Save 34095, 4 Bytes je Eintrag; hier Eintrag 1). In allen 70
+ * vorliegenden Spielständen des Originals sind dort nur die Einträge 10 und 20..22 belegt, das
+ * Byte ist also 0 - ein Stand des Originals wird deshalb als Original gelesen (AUDIT-2026 H2).
+ * Die übrigen Bytes der Version 2026 liegen dahinter bis 34133 (Einträge 1..9), Übersicht in
+ * docs/SPIELMECHANIK.md "Regelwerk".
  */
 import type { GameState } from "../records.ts";
 

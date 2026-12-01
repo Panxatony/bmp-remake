@@ -153,7 +153,7 @@ interface MarketState {
   purchases: { manager: number; slot: number; playerIndex: number; name: string; amount: number; demands: number[] }[];
   subsidies?: { manager: number; amount: number }[];
   offers: { buyer: number; owner: number; slot: number; playerIndex: number; name: string; amount: number; loan: boolean }[];
-  /** Bietgefecht der Version 2026: verdeckt - nur das eigene Gebot und die Zahl der Gebote */
+  /** Bietgefecht der Version 2026: offen - eigenes Gebot, Zahl der Gebote und alle Gebote (#105) */
   auctions?: { slot: number; anzahl: number; mein: number | null; loan: boolean; gebote?: { manager: number; amount: number; loan: boolean }[] }[];
 }
 
@@ -6821,7 +6821,6 @@ class App {
       this.hit(bx, 54, 57, 13, () => void this.post("api/derby", { manager: me, player: this.player, level: i }));
     });
     const andere = g.activeManagers().map((_, i) => i).filter((i) => i !== me);
-    // Wie hoch die anderen setzen, bleibt verdeckt - es gilt ohnehin der kleinere Betrag
     // Die Einsätze sind offen (#105); es gilt der kleinere der beiden
     const einsaetze = g.activeManagers().map((mg, i) => (i === me ? null : `${toGame(mg.displayName)} ${dm(DERBY_STAKES[x?.derby?.[i] ?? 0]).replace(" DM", "")}`)).filter((t): t is string => t !== null);
     s.draw(ctx, toGame(`MINDESTEINSATZ ${dm(DERBY_STAKES[0])} - ES GILT DER KLEINERE EINSATZ. ANDERE: ${einsaetze.join(", ") || "-"}`), 8, 72, COLORS.textDim);
