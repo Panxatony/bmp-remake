@@ -2287,20 +2287,44 @@ sobald ein Spiel geöffnet ist (`Sounds.musik` / `App.musikPflegen`).
 Alles bisher Beschriebene sind die Regeln des Originals von 1993. Beim neuen Spiel lässt sich
 stattdessen **Version 2026** wählen: dieselben Vereine, Spieler, Wappen und Abläufe, aber die
 heute gültigen Regeln. Die Wahl steht im Spielstand an Byte 34099 (0 Original, 1 Version 2026)
-und gilt für den ganzen Spielstand. Die Stelle gehört zu keiner bekannten Tabelle und ist in
-allen 40 vorliegenden Ständen des Originals 0 - ein Spielstand des Originals wird deshalb immer
-als Original gelesen. Auf dem Einstellungsbildschirm steht das Regelwerk rechts in der Kopfzeile,
-sobald es nicht das Original ist.
+und gilt für den ganzen Spielstand. Die Stelle ist nicht frei: sie gehört zur Ablauftabelle der
+Meldungen (Zähler 4238:1D34 = Save 34065 + i, Zeiger 4238:5664 = Save 34095 + 4i, 30 Einträge;
+Byte 34099 ist das erste Byte des Zeigers von Eintrag 1). In allen 70 vorliegenden Ständen des
+Originals sind dort nur die Einträge 10 und 20..22 belegt, das Byte also 0 - ein Spielstand des
+Originals wird deshalb als Original gelesen (AUDIT-2026 H2). Dasselbe gilt für alle Bytes, die die
+Version 2026 in diesem Bereich ablegt, 34099..34133 (Einträge 1..9):
+
+| Byte | Inhalt | Quelle |
+| --- | --- | --- |
+| 34099 | Regelwerk | `RULES_OFFSET`, sim/regeln.ts |
+| 34100..34115 | geglückte Abwerbungen, Werber · 4 + Besitzer | `POACH_COUNT_OFFSET`, sim/abwerben.ts |
+| 34116 | Rechnerführung nach dem Aufhören, Bit je Manager (beide Regelwerke) | `AI_OFFSET`, sim/ki.ts |
+| 34117 | Kaufsperre, Bit je Manager | `BLOCK_OFFSET`, sim/schulden.ts |
+| 34118..34121 | Derby-Einsatz je Manager (Stufe 0..3) | `DERBY_OFFSET`, sim/derby.ts |
+| 34122..34125 | Jugend-Aufrücker je Manager und Saison | `JUGEND_AUFRUECKER_OFFSET`, sim/jugend.ts |
+| 34126..34129 | Jugend-Abwerbungen je Manager und Saison | `JUGEND_ABWERB_OFFSET`, sim/jugend.ts |
+| 34130..34133 | vorgetragener Punktabzug je Manager | `DEBT_CARRY_OFFSET`, sim/schulden.ts |
+
+Im Remake selbst gibt es keinen Konflikt: es pflegt die Ablauftabelle nicht, `createGame` nullt
+sie, und `withMessages` räumt nur Einträge mit Zähler ungleich 0 ab. Ein importierter
+Originalstand mit belegten Einträgen 1..9 hätte dagegen Zeigerbytes in diesen Feldern.
+
+Auf dem Einstellungsbildschirm steht das Regelwerk rechts in der Kopfzeile, sobald es nicht das
+Original ist.
 
 | Regel | Original (1993) | Version 2026 |
 | --- | --- | --- |
 | Punkte je Sieg | 2 (Tabelle zeigt Punkte:Minuspunkte) | 3 (Tabelle zeigt nur die Punkte) |
 | Auswechslungen je Spiel | 1 Torwart + 2 Feldspieler | 5, unabhängig von der Position |
+| Technikbonus je Wechsel (0x0FEEF) | +30 Technik je Mannschaftsteil für jeden Wechsel | nur für die ersten drei Wechsel (`wechselZahl`, AUDIT-2026 B5, #106) |
+| Wechsel in der Verlängerung | keiner zusätzlich | einer mehr (AUDIT-2026 B6, #106) |
+| Heimrecht im DFB-Halbfinale | beim Unterklassigen nur mit Zeremonie (#131) | immer beim Unterklassigen (`zeremonieHeimrecht`, #140) |
 | Ersatzbank | 4 (Nummern 12..15) | 5 (Nummern 12..16) |
 | Wiedereinwechslung | erlaubt (wer ausgewechselt ist, sitzt mit Nummer ab 12 wieder auf der Bank) | verboten |
 | Jugendarbeit | keine | ja, außer im 1-Jahres-Spiel |
 | Bestenliste | HIGH.<Spielart><Level> | eigene Datei HIGH26.<Spielart><Level> |
 | Eigene Torszenen in der Konferenz | nie | mit Chance 1/10 statt der gewürfelten |
+| Ewige Bilanz, Zeile "PUN." | Punkte:Gegenpunkte | nur die Punkte (`allTimeBalance`, AUDIT-2026 B12, #108) |
 
 **Bank und Wechsel (AUDIT-2026 B19).** Mit vier Ersatzleuten ging der fünfte Wechsel nur als
 Rückwechsel eines schon Ausgewechselten. Die Version 2026 hat deshalb fünf: die Automatik
@@ -2321,8 +2345,9 @@ Anzeige trägt unten "VERSION 2026".
 
 Die Punktzahlen stehen weiter in den Tabellenbytes 0 und 1 (Heim- und Auswärtspunkte); bei 38
 Spieltagen und drei Punkten passt die Summe weiter in ein Byte. Unentschieden bleibt in beiden
-Regelwerken ein Punkt. Die ewige Tabelle addiert die Saisonpunkte unverändert weiter - in einem
-Spielstand der Version 2026 wachsen die Ewigkeitspunkte also schneller.
+Regelwerken ein Punkt. Die ewige Tabelle (Tabellenbyte 50) zählt seit #99 wie im Original Plätze
+und Titel (`ewigkeitspunkte`, 0x1EB17), nicht die Saisonpunkte - sie wächst in beiden Regelwerken
+gleich schnell (AUDIT-2026 H6).
 
 ### Abwerben (sim/abwerben.ts, Bildschirm `drawAbwerben`, POST /api/poach)
 
@@ -2359,8 +2384,9 @@ nicht der Besitzer, sondern der Spieler:
 - Demselben Manager lässt sich **je Saison nur ein Spieler** abwerben (lhunos Entscheidung vom
   16.9.2026; vorher zwei). Gezählt wird nur,
   was geglückt ist; ein abgelehnter Versuch zählt nicht. Die 16 Zähler (Werber · 4 + Besitzer)
-  stehen im Spielstand ab Byte 34100 - im selben ungenutzten Bereich wie das Regelbyte - und
-  werden zum Saisonwechsel geleert (`resetPoachCounts` in `newSeason`).
+  stehen im Spielstand ab Byte 34100 - im selben Bereich der Ablauftabelle wie das Regelbyte -
+  und werden zum Saisonwechsel geleert, nur in der Version 2026 (`resetPoachCounts` in
+  `saisonwechselTeil2`, AUDIT-2026 H1).
 
 Der Bildschirm steht im Untermenü Trikots (rechte Spalte oben, mit einem eigenen Symbol: ein
 Angler mit einem Ball an der Leine, tools/icon_abwerben.py) und zeigt je Mitspieler dessen Kader mit Ablöse und
@@ -2369,7 +2395,7 @@ Zustimmungswahrscheinlichkeit zum eingestellten Aufschlag.
 ### Überschuldung (sim/schulden.ts)
 
 An den Tagen, an denen das Original die Monatsabrechnung bucht (Kalendertag = letzter Tag des
-Monats, in einer Saison viermal), prüft der Server jedes Managerkonto: unter **-1.000.000 DM** gibt es **drei
+Monats, also zwölfmal im Jahr), prüft der Server jedes Managerkonto: unter **-1.000.000 DM** gibt es **drei
 Punkte Abzug** in der Tabelle und einen Monat **Kaufsperre** (keine Käufe, Leihen, Abwerbungen,
 keine Gebote auf ablösefreie Spieler). Die Punkte gehen vom Heimkonto der Tabelle ab (nie unter
 null), die Reihenfolge wird sofort neu geschrieben, und alle Manager bekommen eine Meldung. Die
@@ -2384,13 +2410,15 @@ höchstens einem Spieltag: der Abzug geht dann in die neue Saison (AUDIT-2026 B2
 
 ### Derby-Einsatz (sim/derby.ts)
 
-Treffen zwei Managervereine aufeinander, geht es um Geld. Jeder stellt vorher seinen Einsatz
-ein (50.000, 100.000, 250.000 oder 500.000 DM, Byte 34118 + Manager), ohne den des anderen zu
-kennen; gespielt wird um den **kleineren** der beiden Beträge, begrenzt auf das, was beide auf
+Treffen zwei Managervereine in einem Liga- oder Nachholspiel aufeinander, geht es um Geld (nicht
+im Pokal, Europapokal oder in der Relegation). Jeder stellt vorher seinen Einsatz ein (50.000,
+100.000, 250.000 oder 500.000 DM, Byte 34118 + Manager); die Einsätze sind offen, der Bildschirm
+"Regeln 2026" zeigt die der anderen (AUDIT-2026 B3, #105). Gespielt wird um den **kleineren** der beiden Beträge, begrenzt auf das, was beide auf
 dem Konto haben. Der Sieger bekommt ihn, bei einem Unentschieden passiert nichts. Wer hoch
 pokert, gewinnt also nur, wenn der andere mitgeht - aussteigen kann niemand, 50.000 DM sind der
 Mindesteinsatz (Entscheidung vom 16.9.2026; vorher war "kein Einsatz" möglich, und dann lief das
-Derby ins Leere, weil es der kleinere Betrag ist).
+Derby ins Leere, weil es der kleinere Betrag ist). Mit Konferenz gilt der beim Anpfiff
+festgeschriebene Einsatz (AUDIT-2026 A30).
 
 ### Bietgefecht um Marktspieler (sim/auktion.ts)
 
@@ -2402,9 +2430,17 @@ schwächere Verein: erst die niedrigere Liga, dann der schlechtere Tabellenplatz
 AUDIT-2026 B17). Der Vertrag läuft dann ohne Verhandlung über zwei Jahre zur üblichen
 Forderung - es ist eine Versteigerung, kein Gespräch. Wie beim Kauf vom Rechner bietet danach
 mit 1/7 ein Sponsor einen Zuschuss an (0x272D, AUDIT-2026 B16); das Angebot steht im
-Transfermarkt, bis der Manager es annimmt oder ablehnt. Alle Bieter bekommen eine Meldung, im
-Transfermarkt steht statt des Werts das laufende Höchstgebot. Spieler, die einem Mitspieler
-gehören, laufen weiter über das Angebot an ihn (0x22C15).
+Transfermarkt, bis der Manager es annimmt oder ablehnt.
+
+Die Gebote sind **offen** (AUDIT-2026 B3, #105): im Transfermarkt steht statt des Werts das
+laufende Höchstgebot (grün, wenn es das eigene ist), beim gewählten Spieler "VORN:" mit Manager,
+Betrag und Zahl der Gebote. Nach dem Zuschlag bekommen der Gewinner und alle anderen Bieter eine
+Meldung, ebenso alle, wenn kein Gebot dem Verein reichte (mit dem Betrag, ab dem es sicher
+gereicht hätte) oder der Spieler nicht mehr auf dem Markt ist. Scheitert der Höchstbietende
+selbst - das Geld fehlt oder sein Kader ist voll -, bekommt nur er eine Meldung, und der Spieler
+bleibt auf dem Markt: einen Nachrücker gibt es nicht, die übrigen Bieter erfahren nichts
+(AUDIT-2026 B2). Bieter mit Kaufsperre fallen beim Zuschlag heraus und bekommen eine Meldung.
+Spieler, die einem Mitspieler gehören, laufen weiter über das Angebot an ihn (0x22C15).
 
 ### Gegenwehr beim Abwerben (sim/abwerben.ts)
 
@@ -2418,12 +2454,14 @@ Gegenwehr. Gegen einen vom Rechner geführten Verein (sim/ki.ts) fällt die Ents
 
 Läuft der Vertrag eines Spielers aus, bekommt der Verein im Original den halben Marktwert
 (0x0DB40). In der Version 2026 bekommt er **nichts**: der Spieler ist ablösefrei und steht allen
-Managern offen. Jeder darf ein Monatsgehalt bieten, den Zuschlag bekommt das beste Angebot -
+Managern offen. Jeder darf ein Monatsgehalt bieten, **mindestens das bisherige** (AUDIT-2026 B1,
+#104); die Gebote sind offen (#105). Den Zuschlag bekommt das beste Angebot -
 wobei ein höher spielender Verein zählt, als hätte er zehn Prozent mehr geboten, und bei
 Gleichstand der schwächere Verein gewinnt - erst die niedrigere Liga, dann der schlechtere Platz
 (AUDIT-2026 B17). Entschieden wird beim nächsten Tageswechsel,
 der Vertrag läuft über zwei Jahre zum gebotenen Gehalt. Wer keinen Abnehmer findet, geht ins
-Ausland.
+Ausland. Ist der Kader des besten Bieters voll, bekommt er eine Meldung, und der Spieler geht
+ebenfalls woanders hin - auch hier ohne Nachrücker (AUDIT-2026 B2).
 
 ### Kredit nur mit Zustimmung (sim/stadium.ts, sim/regeln.ts)
 
@@ -2431,7 +2469,9 @@ Im Original nimmt man sich das Geld eines Mitspielers einfach: der Kreditbildsch
 den Borger nach Summe, Laufzeit und Zins, der Geldgeber erfährt davon erst hinterher. Zu dritt
 ist das der schärfste Hebel im Spiel. In der Version 2026 stellt der Borger nur noch eine
 **Anfrage über die Summe**; der Geldgeber bekommt sie ins Hauptmenü und setzt Laufzeit und Zins
-oder lehnt ab (`loanRequestCheck`, POST /api/loan und /api/loan/answer). Unbeantwortete Anfragen
+oder lehnt ab (`loanRequestCheck`, POST /api/loan und /api/loan/answer). Seine Bedingungen gehen
+als **Angebot** zurück an den Borger, der annimmt oder ablehnt (POST /api/loan/confirm,
+AUDIT-2026 B10, #107); erst mit der Annahme fließt das Geld. Unbeantwortete Anfragen und Angebote
 verfallen mit dem Tag. Kredite bei der Bank laufen unverändert sofort.
 
 ### Zinsen zu einem festen Termin (sim/finance.ts)
@@ -2440,7 +2480,9 @@ Im Original hängt der Zinstermin eines Kredits am Tag der Aufnahme, und die Kal
 ungleich über den Monat verteilt: je nach Aufnahmetag wird ein Kredit in einer Saison einmal
 oder fünfmal mit Zinsen belastet. Die Version 2026 bucht die Zinsen aller Kredite zum selben
 Termin wie die Monatsabrechnung - gleicher Takt für alle, kein Vorteil aus der Kalenderkenntnis.
-Im Aufnahmemonat gibt es keine Rate: ein Kredit über n Monate kostet **genau n Raten** (#107).
+Im Aufnahmemonat gibt es keine Rate: ein Kredit über n Monate kostet **genau n Raten** (#107,
+AUDIT-2026 B9). Zurückgezahlt wird ebenfalls am Monatsletzten des Fälligkeitsmonats; die Bank
+nennt diesen Tag als Fälligkeit (`kreditFaelligAm`, AUDIT-2026 A34/G9).
 
 Das Original zählt die eigenen Zinsen außerdem noch einmal zu den Monatsausgaben (0x17262), und
 jeder Manager bekommt in den Monatseinnahmen die Zinsen **aller** Kredite der Mitspieler - auch
@@ -2462,10 +2504,7 @@ Die Monatsabrechnung verzinst den Durchschnittsstand des Kontos. In der Version 
 höchstens `INTEREST_CAP` (2.000.000 DM) mit - genau die Schwelle, ab der das Original ohnehin
 die Vermögenssteuer erhebt. Geld horten hört damit auf, eine Strategie zu sein.
 
-### Verdecktes Bietgefecht (sim/auktion.ts)
-
-Die Gebote der anderen sind nicht mehr zu sehen: im Transfermarkt steht nur das eigene Gebot und
-wie viele Gebote insgesamt vorliegen. Wer mehr Geld hat, muss trotzdem raten.
+### Laufzeitdaten und Bildschirm "Regeln 2026"
 
 Gebote, Abwerbeanfragen, Kreditanfragen und die Liste der ablösefreien Spieler sind Laufzeitdaten des Servers
 wie die Vertragsangebote des Originals; ein Neustart des Servers verwirft sie.
@@ -2499,7 +2538,10 @@ mit Glück sind die vollen zehn Wochen drin. Bei einem Muskelriß von sechs Woch
 kauft sich aus einer Verletzung frei.
 
 - Gerechnet wird an denselben Tagen, an denen die Verletzung herunterzählt (Saisontag durch 7
-  teilbar), und zwar **nach** dem Training: die reguläre Woche ist dann schon ab.
+  teilbar), und zwar **nach** dem Training: die reguläre Woche ist dann schon ab. Nur mit der
+  Tagesroutine - an Saisontag 322 zählt das Original keine Verletzungswoche, dann gibt es auch
+  keine Behandlung - und nur für Spieler-Manager: ein Rechner-Manager behandelt nie (AUDIT-2026
+  B13, #111).
 - Die Verkürzung ist ein **Anteil der Restzeit**, keine feste Woche. Dieselbe Behandlung wirkt
   damit beim Leistenbruch (20 Wochen) stark und bei der Platzwunde (1 Woche) kaum.
 - **Mindestens eine Woche**, wenn die Behandlung anschlägt. Die Untergrenze hängt an der
@@ -2650,14 +2692,17 @@ eigene Bytes des Kaderplatzes unterschieden:
 
 | Byte | Bits | Inhalt |
 | --- | --- | --- |
-| 5 | 0..1 | Zustand: 0 nichts, 1 Kur, 2 Dopingsperre |
-| 5 | 2..5 | Einsätze unter Doping |
-| 8 | 0..3 | gewährter Aufschlag auf Kondition, Technik, Form |
-| 8 | 4..7 | gewährter Aufschlag auf die Frische, in Zweierschritten |
+| 44 | 0..1 | Zustand: 0 nichts, 1 Kur, 2 Dopingsperre |
+| 44 | 2..5 | Einsätze unter Doping |
+| 45 | 0..3 | gewährter Aufschlag auf Kondition und Technik |
+| 45 | 4..7 | gewährter Aufschlag auf die Frische, in Zweierschritten |
 
-Beide Bytes sind in **allen 40 vorliegenden Spielständen über alle 1879 belegten Kaderplätze 0**
-und gehören zu keinem mehrbyteigen Feld (4 Pokaltore, 6/7 Einsätze, 9 Flags). Ein Stand des
-Originals liest sich damit als "niemand gedopt". Weil die Angaben im Kaderplatz stehen, wandern
+Kein Befehl des Originals greift auf Kaderoffset 44..47 zu, und in allen 70 vorliegenden Ständen
+sind beide Bytes in den Kadern aktiver Manager und im Markt 0. Ein Stand des Originals liest
+sich damit als "niemand gedopt". In Kaderplätzen nicht aktiver Manager stehen dagegen Altdaten;
+das Aufräumen abgelaufener Sperren (`dopingCleanup`) läuft deshalb nur in der Version 2026
+(AUDIT-2026 A21). Bis September 2026 lagen die Angaben in Byte 5 und 8 - die zählen im Original
+aber Europapokaltore und -einsätze; `migriereDopingBytes` zieht alte Stände einmalig um (#88). Weil die Angaben im Kaderplatz stehen, wandern
 sie beim Transfer mit - eine Sperre nimmt der Spieler zum neuen Verein mit.
 
 Der Aufschlag wird so bemessen, dass **kein Wert an die Obergrenze stößt** (99 bzw. 150).
@@ -2690,8 +2735,8 @@ Aufstellung macht die automatische Aufstellung (ohne eigenes System wird 1-4-4-2
 Mitspieler bekommen eine Meldung. Wer will, kann den Verein später auf dem Platzwahlbildschirm
 wieder übernehmen - dann endet die Rechnerführung.
 
-Gespeichert steht das als Bitmaske in Byte 34116 (Bit je Manager), im selben ungenutzten
-Bereich wie das Regelbyte. Das gilt für beide Regelwerke, Original wie Version 2026. In der
+Gespeichert steht das als Bitmaske in Byte 34116 (Bit je Manager), im selben Bereich der
+Ablauftabelle wie das Regelbyte (siehe "Regelwerk"). Das gilt für beide Regelwerke, Original wie Version 2026. In der
 Version 2026 enden beim Aufhören außerdem die laufenden Dopingkuren des Vereins (AUDIT-2026 B25).
 
 

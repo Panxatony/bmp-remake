@@ -948,16 +948,16 @@ function resolvePoachRequests(r: Room): void {
 }
 
 /**
- * Ablösefreie Spieler vergeben (Version 2026, sim/abloesefrei.ts): das beste Angebot bekommt den
- * Spieler mit einem Zweijahresvertrag zum gebotenen Gehalt, alle anderen eine Absage. Wer keinen
- * Abnehmer findet, geht zu einem anderen Verein.
- */
-/**
  * Besitzer eines ablösefreien Spielers, der auf die Entscheidung wartet (Version 2026). Mit 5
  * ("frei") zögen ihn die Markterneuerung und die Jugend als freien Datensatz (AUDIT-2026 A2).
  */
 const WARTET_ABLOESEFREI = 6;
 
+/**
+ * Ablösefreie Spieler vergeben (Version 2026, sim/abloesefrei.ts): das beste Angebot bekommt den
+ * Spieler mit einem Zweijahresvertrag zum gebotenen Gehalt, alle anderen eine Absage. Wer keinen
+ * Abnehmer findet, geht zu einem anderen Verein.
+ */
 function resolveFreeAgents(r: Room): void {
   const g = r.game;
   if (r.freeAgents.length === 0) return;

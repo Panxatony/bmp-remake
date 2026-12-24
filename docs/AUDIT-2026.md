@@ -9,7 +9,8 @@ den Regeln 2026.
 **Abgrenzung zum Original: in Ordnung.** Alle Zusätze fragen `is2026` ab; im Regelwerk Original
 ziehen sie keine Zufallszahl und ändern kein Byte. Ausnahme ohne Wirkung: `resetPoachCounts`,
 `jugendZaehlerLeeren` und `dopingCleanup` laufen auch im Original, schreiben dort aber nur Nullen
-(H1).
+(H1). (Nachtrag: `dopingCleanup` änderte doch Altdaten, Q2/A21; alle drei laufen seit H1 nur noch
+in 2026.)
 
 ## A. Fehler - zu beheben, ohne Regelentscheidung
 
@@ -75,13 +76,15 @@ Work Items #104-#112. Umgesetzt: B1 (#104), B3 (#105, dazu offene Derby-Einsätz
   mit A21 (dopingCleanup änderte im Original Altdaten, schrieb also nicht nur Nullen).
 - H2: Die 2026-Bytes 34099..34129 liegen in der Ablauftabelle der Meldungen 4238:5664 (regeln.ts
   sagt anderes). Im eigenen Spiel kein Konflikt; beim Import eines Originalstands mit belegten
-  Einträgen 1..9 stünden Zeiger im Regelbyte (unklar, in 50 Originalständen nie belegt).
+  Einträgen 1..9 stünden Zeiger im Regelbyte (unklar, in 50 Originalständen nie belegt). Doku
+  berichtigt mit Teil C des zweiten Durchgangs (1.12.2026).
 - H3: Bankkredit (beide Regelwerke): Laufzeit und Zins kommen ungeprüft vom Client.
 - H4: Kleinigkeiten in Texten: "Ihr Kader ist voll" statt `ui.kadervoll`, "verl{sst"/"verl{~t",
   `toUpperCase` statt `upperGame`, gemischte Schreibung im Extras-Bildschirm, Hilfetext "VERL."
   bei Dopingsperre, Dialog nennt immer "+12".
 - H5: Viele Einzelmeldungen (Gebote, Freigaben) verdrängen wegen der Grenze 20 ältere Meldungen.
-- H6: SPIELMECHANIK: Satz zur Ewigen Tabelle mit 3 Punkten ist veraltet (Byte 50 zählt Plätze).
+- H6: SPIELMECHANIK: Satz zur Ewigen Tabelle mit 3 Punkten ist veraltet (Byte 50 zählt Plätze) -
+  erledigt mit Teil C des zweiten Durchgangs (1.12.2026).
 - H7: Würfelfolge: Arzt, Doping und Rückschlag würfeln nach der Tagesroutine - in 2026 sind die
   Folgetage verschoben (gewollt, nur Doku).
 
@@ -175,6 +178,31 @@ core/test/regeln2026b.test.ts, im Original unverändert):
 
 T11, T12, S8, S9, G14, Q8, Q9: veraltete Angaben in SPIELMECHANIK, Kommentaren und MEMORY-MAP (Doping-Bytes,
 "verdeckt", Jugendalter, Bytes 34099..34129 als "ungenutzt", Regeltabelle ohne B5/B6/#140/B12).
+**Umgesetzt 1.12.2026** (nur Doku und Kommentare):
+
+- T11: Code schon mit H1 eingefasst (season.ts `if (is2026(g)) resetPoachCounts(g)`); SPIELMECHANIK
+  nennt jetzt `saisonwechselTeil2` statt `newSeason` und "nur in der Version 2026".
+- T12: Abschnitt "Verdecktes Bietgefecht" gestrichen; Bietgefecht beschreibt offene Gebote (B3),
+  wer welche Meldung bekommt und dass es keinen Nachrücker gibt (B2); ablösefrei mit Mindestgebot
+  (B1) und "Kader voll". Kommentare: abwerben.ts (ein Spieler je Besitzer), server.ts (JSDoc von
+  `resolveFreeAgents` an die richtige Stelle), transfer.ts (`buyOffer` nennt `kaufplatz`/`kaufVertrag`,
+  `completePurchase` nur noch Bietgefecht), web main.ts (zwei "verdeckt"-Kommentare).
+- S8: Regeltabelle um B5, B6, #140, B12 ergänzt; Satz zur Ewigen Tabelle berichtigt (H6); jugend.ts
+  A-Jugend 17/18; records.ts `Standing.total` als Zwei-Punkte-Rechnung gekennzeichnet; 34099 ff.
+  wie Q9.
+- S9: Code schon mit H1 eingefasst (server.ts `if (is2026(g)) jugendZaehlerLeeren(g)`); Kommentar an den
+  Jugendzählern nennt das.
+- G14: Dopingtabelle Byte 44/45 (Q8); doping.ts Sperre/Strafe und "ohne Form"; Derby nur Liga und
+  Nachholspiel, Einsätze offen (SPIELMECHANIK, derby.ts); Monatsprüfung zwölfmal; Kredit mit
+  Rückfrage beim Borger (B10) und Rückzahlung am Monatsletzten; Medizin nur mit Tagesroutine und
+  nur für Spieler-Manager (B13). finance.ts "genau n Raten" stimmt seit B23 und blieb.
+- Q8: SPIELMECHANIK Dopingtabelle Byte 44/45, Aufschlag ohne Form, Stichprobe 70 Stände;
+  doping.ts:15/41/104/235 berichtigt; jugend.ts:7 wie S8. Der Dialog "+12/+20" (H4) ist Code und
+  bleibt offen.
+- Q9: regeln.ts, abwerben.ts, ki.ts, schulden.ts, derby.ts, jugend.ts und SPIELMECHANIK nennen
+  34099..34133 als Einträge 1..9 der Ablauftabelle 4238:5664; SPIELMECHANIK "Regelwerk" hat eine
+  Bytetabelle; MEMORY-MAP beschreibt 34065 und 34095 und die Doping-Bytes 44/45; die Abgrenzung
+  oben trägt den Nachtrag zu Q2.
 
 ## Unklar
 

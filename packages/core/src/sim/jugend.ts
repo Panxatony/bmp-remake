@@ -5,7 +5,7 @@
  * das aus dem Nichts im Kader steht (0x0CE84). In der Version 2026 hat jeder Manager **drei
  * Jugendmannschaften**, deren Spieler er über Jahre begleitet:
  *
- *   C-Jugend 13/14 Jahre, B-Jugend 15/16, A-Jugend 16/17, je zwölf Plätze.
+ *   C-Jugend 13/14 Jahre, B-Jugend 15/16, A-Jugend 17/18 (JUGEND_ALTER, #112), je zwölf Plätze.
  *
  * Der Reiz liegt nicht in fertigen Stars: auch nach Jahren voller Förderung kommt ein Spieler
  * bei einer Stärke um die 45 heraus - brauchbar für die Oberliga, für die Bundesliga zu schwach
@@ -98,9 +98,10 @@ export const JUGEND_TRAINING: readonly { name: string; chance: number; risiko: n
 /** Höher als das kommt auch das größte Talent nicht. */
 export const JUGEND_SPITZE = 75;
 /**
- * Zähler im ungenutzten Bereich des Spielstands (wie das Regelbyte 34099; in allen 40
- * vorliegenden Ständen 0): je Manager ein Byte für die Aufrücker und eins für die
- * Jugendabwerbungen dieser Saison.
+ * Zähler in der Ablauftabelle der Meldungen (Einträge 6..8, wie das Regelbyte 34099, siehe
+ * sim/regeln.ts; in allen 70 vorliegenden Ständen 0): je Manager ein Byte für die Aufrücker und
+ * eins für die Jugendabwerbungen dieser Saison. Geleert wird nur in der Version 2026
+ * (`jugendZaehlerLeeren`, AUDIT-2026 H1).
  */
 export const JUGEND_AUFRUECKER_OFFSET = 34122;
 export const JUGEND_ABWERB_OFFSET = 34126;

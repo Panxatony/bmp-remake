@@ -494,8 +494,8 @@ export type BuyResult =
 
 /**
  * Kaufangebot für einen Marktspieler (0x22C15 ab 0x23816 / 0x23B90). Bei KI-Spielern
- * entscheidet aiAccepts; danach folgt für einen Kauf die Vertragsverhandlung
- * (completePurchase), eine Leihe wird sofort abgeschlossen. Spieler anderer Manager:
+ * entscheidet aiAccepts; danach folgt für einen Kauf die Vertragsverhandlung (`kaufplatz`,
+ * `kaufVertrag`), eine Leihe wird sofort abgeschlossen. Spieler anderer Manager:
  * Angebot muss zwischen 60 % und 140 % des Marktwerts liegen, der Besitzer entscheidet.
  */
 export function buyOffer(g: GameState, manager: number, slot: number, amount: number, loan: boolean, rng: Rng): BuyResult {
@@ -646,7 +646,9 @@ export function cancelPurchase(g: GameState, manager: number, slot: number): voi
 /**
  * Kauf abschließen (0x23E58 ff.): neuer Kaderplatz (0x224A8), Flags, Verletzung und Karten
  * vom Marktplatz, Vertrag und Gehalt aus der Verhandlung, Kaufpreis vom Konto (an den
- * Vorbesitzer, wenn ein Manager), Spieler gehört dem Käufer.
+ * Vorbesitzer, wenn ein Manager), Spieler gehört dem Käufer. Der Kaufweg des Originals läuft
+ * inzwischen über `kaufplatz`/`kaufVertrag`; diese Funktion dient nur noch dem Zuschlag im
+ * Bietgefecht der Version 2026 (sim/auktion.ts `zuschlagVollziehen`).
  */
 export function completePurchase(g: GameState, manager: number, slot: number, amount: number, years: number, salary: number, rng: Rng): number {
   const l = g.lineups.at(100 + slot);

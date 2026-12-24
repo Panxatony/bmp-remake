@@ -8,9 +8,9 @@
  * nur dieser eine Manager aus: sein Platz wird frei und der Rechner führt seinen Verein weiter.
  * Er bleibt ein Managerverein mit Kader, Konto und Stadion - nur bedient ihn niemand mehr.
  *
- * Gespeichert steht das als Bitmaske in Byte 34116 (Bit je Manager). Die Stelle liegt im selben
- * ungenutzten Bereich wie das Regelbyte (sim/regeln.ts) und ist in allen vorliegenden
- * Spielständen des Originals 0. Das gilt für beide Regelwerke.
+ * Gespeichert steht das als Bitmaske in Byte 34116 (Bit je Manager). Die Stelle liegt wie das
+ * Regelbyte in der Ablauftabelle der Meldungen (Eintrag 5, sim/regeln.ts) und ist in allen
+ * vorliegenden Spielständen des Originals 0. Das gilt für beide Regelwerke.
  */
 import type { GameState } from "../records.ts";
 

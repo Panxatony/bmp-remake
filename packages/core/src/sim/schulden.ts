@@ -6,7 +6,8 @@
  * Million DM im Minus, verliert er drei Punkte in der Tabelle und darf einen Monat lang keine
  * Spieler kaufen, leihen oder abwerben.
  *
- * Die Kaufsperre steht als Bitmaske in Byte 34117 (Bit je Manager) und wird bei der nächsten
+ * Die Kaufsperre steht als Bitmaske in Byte 34117 (Bit je Manager; Ablauftabelle der Meldungen
+ * wie das Regelbyte, sim/regeln.ts) und wird bei der nächsten
  * Monatsprüfung neu gesetzt - wer sein Konto ausgleicht, ist sie also nach einem Monat los.
  *
  * Abgezogen wird nie unter null. Was nicht abgezogen werden konnte - am 30.6. sind die Tabellen
